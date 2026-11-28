@@ -9,13 +9,12 @@ group = "app.morphe"
 
 patches {
     about {
-        // Pull request builds pass -PpatchesName to tell test builds apart from releases.
-        name = providers.gradleProperty("patchesName").getOrElse("Morphe Patches")
-        description = "Patches for Morphe"
-        source = "git@github.com:MorpheApp/morphe-patches.git"
-        author = "MorpheApp"
-        contact = "na"
-        website = "https://morphe.software"
+        name = providers.gradleProperty("patchesName").getOrElse("M-Patches")
+        description = "Patches for VTM GO"
+        source = "https://github.com/MORGANlTE/M-Patches.git"
+        author = "MORGANlTE"
+        contact = "https://github.com/MORGANlTE"
+        website = "https://github.com/MORGANlTE/M-Patches"
         license = "GNU General Public License v3.0, with additional GPL section 7 requirements"
     }
 }
@@ -23,8 +22,6 @@ patches {
 // Separate configuration so gson is available at runtime for the
 // generatePatchesList task but never bundled into the APK.
 val patchListGeneratorClasspath = configurations.create("patchListGeneratorClasspath")
-val jamApk = providers.gradleProperty("jamApk")
-val jamOutput = providers.gradleProperty("jamOutput")
 
 // Resolve local composite build projects (smali, patcher) to jars for compilation,
 // same as the runtime classpath. Otherwise, both the classes directory and the jar
@@ -60,79 +57,11 @@ dependencies {
     // Android API stubs defined here.
     compileOnly(project(":patches:stub"))
 
-    testImplementation(kotlin("test"))
-    testImplementation(libs.kotlinx.coroutines.core)
-    testImplementation(libs.protobuf.javalite)
-    testRuntimeOnly(libs.junit.jupiter.engine)
-
     // Android API level 26 is the minimum API the patches are compiled for (see buildAndroid).
     signature(libs.android.api.signature) { artifact { type = "signature" } }
 }
 
-animalsniffer {
-    // Only the main source set ships in the patches file.
-    sourceSets = listOf(project.sourceSets["main"])
-}
-
-// The translated strings of addresources, converted to JSON at build time by the converter of
-// addResourcesPatch, so patching only copies them. Each locale and app gets a file of its own.
-val addResourcesJson = tasks.register<JavaExec>("addResourcesJson") {
-    description = "Converts the translated addresources strings to JSON"
-
-    val source = layout.projectDirectory.dir("src/main/resources/addresources")
-    val output = layout.buildDirectory.dir("generated/addresources-json")
-    inputs.dir(source)
-    outputs.dir(output)
-
-    // The compiled patches alone, as the main runtime classpath would need processResources.
-    classpath = files(sourceSets["main"].output.classesDirs, configurations.runtimeClasspath)
-    mainClass.set("app.morphe.patches.all.misc.resources.TranslationsJson")
-    args(source.asFile.path, output.get().asFile.path)
-}
-
-sourceSets.main {
-    resources.srcDir(addResourcesJson)
-}
-
 tasks {
-    processResources {
-        // Patching takes the translated strings from the JSON files.
-        exclude("addresources/values-*/*/strings.xml")
-    }
-
-    test {
-        useJUnitPlatform()
-        dependsOn(":extensions:youtube:generateReleaseProto", ":extensions:youtube:compileReleaseJavaWithJavac")
-        jamApk.orNull?.let { systemProperty("jamApk", it) }
-        // The Android-boundary tests load release bytecode in isolated class loaders.
-        // Declare those actual classes as inputs so runtime changes invalidate cached results.
-        inputs.dir(rootProject.file(
-            "extensions/youtube/build/intermediates/javac/release/compileReleaseJavaWithJavac/classes"
-        )).withPropertyName("queueRuntimeClasses").withNormalizer(ClasspathNormalizer::class)
-        inputs.file(rootProject.file(
-            "extensions/youtube/src/main/java/app/morphe/extension/youtube/patches/OpenVideosFullscreenHookPatch.java"
-        )).withPropertyName("queueFullscreenBoundarySource")
-        inputs.files(
-            rootProject.file("extensions/youtube/src/main/java/app/morphe/extension/youtube/patches/queue/QueueSaveActions.java"),
-            rootProject.file("extensions/youtube/src/main/java/app/morphe/extension/youtube/patches/queue/QueueSaveFeedback.java"),
-            rootProject.file("extensions/youtube/src/main/proto/app/morphe/extension/youtube/innertube/playlist_queue.proto"),
-            rootProject.file("extensions/youtube/src/main/proto/app/morphe/extension/youtube/innertube/icon.proto")
-        ).withPropertyName("queueSaveBoundarySources")
-    }
-
-    register<JavaExec>("checkStringResources") {
-        description = "Checks resource strings for invalid formatting"
-
-        // Only the compiled patches and the raw string resources are needed. Using the full
-        // main runtime classpath would run processResources, which builds and minifies all extensions.
-        classpath = files(
-            sourceSets["main"].output.classesDirs,
-            configurations.runtimeClasspath,
-            layout.projectDirectory.dir("src/main/resources"),
-        )
-        mainClass.set("app.morphe.patches.util.resource.CheckStringResourcesKt")
-    }
-
     register<JavaExec>("generatePatchesList") {
         description = "Build patch with patch list"
 
@@ -140,61 +69,5 @@ tasks {
 
         classpath = sourceSets["main"].runtimeClasspath + patchListGeneratorClasspath
         mainClass.set("app.morphe.util.PatchListGeneratorKt")
-    }
-
-    register<JavaExec>("validateJam") {
-        description = "Patches a supplied YouTube Music APK for Jam validation and optional device testing"
-        group = "verification"
-
-        dependsOn("testClasses")
-        classpath = sourceSets["test"].runtimeClasspath
-        mainClass.set("app.morphe.patches.music.interaction.jam.JamDeviceBuildKt")
-
-        doFirst {
-            val apk = jamApk.orNull
-                ?: throw GradleException("validateJam requires -PjamApk=/absolute/path/to/ytm.apk")
-            setArgs(listOfNotNull(apk, jamOutput.orNull))
-        }
-    }
-
-    register<JavaExec>("validateAndroidAutoThirdPartyApps") {
-        description = "Patches a supplied YouTube Music APK for Android Auto third-party apps validation"
-        group = "verification"
-
-        dependsOn("testClasses")
-        classpath = sourceSets["test"].runtimeClasspath
-        mainClass.set("app.morphe.patches.music.misc.androidauto.AndroidAutoThirdPartyAppsDeviceBuildKt")
-
-        doFirst {
-            val apk = providers.gradleProperty("androidAutoThirdPartyAppsApk").orNull
-                ?: throw GradleException("validateAndroidAutoThirdPartyApps requires -PandroidAutoThirdPartyAppsApk=/absolute/path/to/ytm.apk")
-            val output = providers.gradleProperty("androidAutoThirdPartyAppsOutput").orNull
-            setArgs(listOfNotNull(apk, output))
-        }
-    }
-
-    register<JavaExec>("validatePlaylistQueue") {
-        description = "Applies Native playlist queue to a stock APK and verifies it with Android SDK tools"
-        group = "verification"
-        dependsOn("testClasses")
-        classpath = sourceSets["test"].runtimeClasspath
-        mainClass.set("app.morphe.patches.youtube.interaction.nativeplaylistqueue.PlaylistQueueApkBuildKt")
-        doFirst {
-            val apk = providers.gradleProperty("playlistQueueApk").orNull
-                ?: throw GradleException("validatePlaylistQueue requires -PplaylistQueueApk=/absolute/path/youtube.apk")
-            val mode = providers.gradleProperty("playlistQueueMode").getOrElse("standalone")
-            val output = providers.gradleProperty("playlistQueueOutput").orNull
-            setArgs(listOfNotNull(apk, mode, output))
-        }
-    }
-
-    // The check task already runs it, but buildAndroid does not depend on check.
-    named("buildAndroid") {
-        dependsOn("animalsnifferMain")
-    }
-
-    // Used by gradle-semantic-release-plugin.
-    publish {
-        dependsOn("generatePatchesList")
     }
 }
