@@ -2,7 +2,7 @@
 
 # 🩹 M-Patches
 
-**Community patches for [Morphe](https://github.com/MorpheApp/morphe-manager) — currently targeting VTM GO.**
+**Community patches for [Morphe](https://github.com/MorpheApp/morphe-manager) - currently focused on VTM GO.**
 
 [![Release](https://img.shields.io/github/v/release/MORGANlTE/M-Patches)](../../releases/latest)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
@@ -19,13 +19,13 @@ M-Patches is a standalone third-party patch bundle for the
 
 Currently patched app:
 
-- **VTM GO** (`be.vmma.vtm.zenderapp`) — the Belgian streaming app by DPG Media
+- **VTM GO** (`be.vmma.vtm.zenderapp`) - the Belgian streaming app
 
 &nbsp;
 
 ## ⬇️ How to use
 
-1. Get a VTM GO **`.apkm` bundle** (e.g. from APKMirror — take the one containing all splits).
+1. Get a VTM GO **`.apkm` bundle** (e.g. from APKMirror).
 2. **Merge the splits into a single APK** with [APKEditor](https://github.com/REAndroid/APKEditor/releases):
    `java -jar APKEditor.jar m -i <folder-with-apks> -o merged.apk`
    (or use [SAI](https://github.com/Aefyr/SAI) on-device to merge).
@@ -49,8 +49,8 @@ Currently patched app:
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
-| Remove ads | Disables the FreeWheel and MediaTailor ad providers so no pre-rolls, mid-rolls or pause ads are requested or rendered. |  |
-| Remove tracking | Disables the DPG Snowplow tracking SDK, Mux video analytics and Gemius audience measurement. Playback heartbeat requests to the video backend are kept, because playback would otherwise break. |  |
+| Remove ads | Disables all in App advertisements (the FreeWheel and MediaTailor ad providers so no pre-rolls, mid-rolls or pause ads are requested or rendered). |  |
+| Remove tracking | Disables all tracking (the DPG Snowplow tracking SDK, Mux video analytics and Gemius audience measurement). Playback heartbeat requests to the video backend are kept, because playback would otherwise break. |  |
 | Standalone base install | Removes the requiredSplitTypes manifest attribute so a merged split-APK can be installed standalone. |  |
 
 </details>
