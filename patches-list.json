@@ -3570,6 +3570,35 @@
       "options": []
     },
     {
+      "name": "Debug log API errors",
+      "description": "Prints every Lfvp server error via android.util.Log (tag VTMPATCH) so download failures can be diagnosed.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "be.vmma.vtm.zenderapp",
+          "name": "VTM GO",
+          "description": null,
+          "apkFileType": "APK_REQUIRED",
+          "appIconColor": "#FF0000",
+          "signatures": [
+            "a568b5509ab8f26eb71084fd78cf41ac21d32dd12a8b31da7fbe6fa480826ce7"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "28.261108",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Disable DRC audio",
       "description": "Adds options to disable DRC (Dynamic Range Compression) audio and loudness normalization.",
       "default": true,
@@ -15480,6 +15509,35 @@
       "options": []
     },
     {
+      "name": "Remove ads",
+      "description": "Disables the FreeWheel and MediaTailor ad providers so no pre-rolls, mid-rolls or pause ads are requested or rendered.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "be.vmma.vtm.zenderapp",
+          "name": "VTM GO",
+          "description": null,
+          "apkFileType": "APK_REQUIRED",
+          "appIconColor": "#FF0000",
+          "signatures": [
+            "a568b5509ab8f26eb71084fd78cf41ac21d32dd12a8b31da7fbe6fa480826ce7"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "28.261108",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Remove background playback restrictions",
       "description": "Removes restrictions on background playback, including playing kids videos in the background.",
       "default": true,
@@ -15694,6 +15752,35 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove tracking",
+      "description": "Disables the DPG Snowplow tracking SDK, Mux video analytics and Gemius audience measurement. Playback heartbeat requests to the video backend are kept, because playback would otherwise break.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "be.vmma.vtm.zenderapp",
+          "name": "VTM GO",
+          "description": null,
+          "apkFileType": "APK_REQUIRED",
+          "appIconColor": "#FF0000",
+          "signatures": [
+            "a568b5509ab8f26eb71084fd78cf41ac21d32dd12a8b31da7fbe6fa480826ce7"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "28.261108",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -18596,6 +18683,35 @@
       "options": []
     },
     {
+      "name": "Standalone base install",
+      "description": "Removes the requiredSplitTypes/splitTypes manifest attributes so the patched base APK installs on its own, without ABI and density splits. The base APK contains no native libraries, so this is safe.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "be.vmma.vtm.zenderapp",
+          "name": "VTM GO",
+          "description": null,
+          "apkFileType": "APK_REQUIRED",
+          "appIconColor": "#FF0000",
+          "signatures": [
+            "a568b5509ab8f26eb71084fd78cf41ac21d32dd12a8b31da7fbe6fa480826ce7"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "28.261108",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Start as guest",
       "description": "Skips the forced startup login screen using Reddit's native guest browsing mode.",
       "default": true,
@@ -19415,6 +19531,35 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock downloads",
+      "description": "Forces the download entitlement flag to true so every user can download episodes and movies for offline playback, regardless of the backend decision.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "be.vmma.vtm.zenderapp",
+          "name": "VTM GO",
+          "description": null,
+          "apkFileType": "APK_REQUIRED",
+          "appIconColor": "#FF0000",
+          "signatures": [
+            "a568b5509ab8f26eb71084fd78cf41ac21d32dd12a8b31da7fbe6fa480826ce7"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "28.261108",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
