@@ -3570,35 +3570,6 @@
       "options": []
     },
     {
-      "name": "Debug log API errors",
-      "description": "Prints every Lfvp server error via android.util.Log (tag VTMPATCH) so download failures can be diagnosed.",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "be.vmma.vtm.zenderapp",
-          "name": "VTM GO",
-          "description": null,
-          "apkFileType": "APK_REQUIRED",
-          "appIconColor": "#FF0000",
-          "signatures": [
-            "a568b5509ab8f26eb71084fd78cf41ac21d32dd12a8b31da7fbe6fa480826ce7"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "28.261108",
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 32,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
       "name": "Disable DRC audio",
       "description": "Adds options to disable DRC (Dynamic Range Compression) audio and loudness normalization.",
       "default": true,
