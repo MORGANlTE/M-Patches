@@ -8,7 +8,9 @@ internal object Constants {
         name = "VTM GO",
         packageName = "be.vmma.vtm.zenderapp",
         apkFileType = ApkFileType.APK_REQUIRED,
-        appIconColor = 0xFF0000,
+        // Accent colour used for the bundle in the Morphe UI; matches the
+        // white-on-black Killjoy bundle icon.
+        appIconColor = 0xFFFFFF,
         signatures = setOf(
             // v2/v3 signer certificate SHA-256 of the supplied base APK.
             "a568b5509ab8f26eb71084fd78cf41ac21d32dd12a8b31da7fbe6fa480826ce7"
