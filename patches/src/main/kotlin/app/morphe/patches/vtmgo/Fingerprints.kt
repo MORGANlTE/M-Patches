@@ -21,45 +21,6 @@ internal object AdsProviderFactoryCanProvideForFingerprint : Fingerprint(
     )
 )
 
-/** Detail model constructor that stores the episode/movie download entitlement flag. */
-internal object DetailConstructorFingerprint : Fingerprint(
-    definingClass = "Lbe/persgroep/lfvp/detail/domain/Detail;",
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.CONSTRUCTOR),
-    filters = listOf(
-        fieldAccess(
-            opcode = Opcode.IPUT_BOOLEAN,
-            smali = "Lbe/persgroep/lfvp/detail/domain/Detail;->downloadAllowed:Z"
-        )
-    )
-)
-
-/** Episode model constructor that stores the per-episode download entitlement flag. */
-internal object DetailEpisodeConstructorFingerprint : Fingerprint(
-    definingClass = "Lbe/persgroep/lfvp/detail/domain/Detail${'$'}Season${'$'}Episode;",
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.CONSTRUCTOR),
-    filters = listOf(
-        fieldAccess(
-            opcode = Opcode.IPUT_BOOLEAN,
-            smali = "Lbe/persgroep/lfvp/detail/domain/Detail${'$'}Season${'$'}Episode;->downloadAllowed:Z"
-        )
-    )
-)
-
-/**
- * Backend eligibility response ("downloadAllowed" + upsell payload). Forcing the parsed
- * value to true makes every eligibility check pass regardless of the backend answer.
- */
-internal object DownloadsEligibilityResponseConstructorFingerprint : Fingerprint(
-    definingClass = "Ldpgmedia/lfvp/api/features/download/DownloadsEligibilityResponse;",
-    // The constructor is synthetic (kotlinx-serialization generated); do not match on flags.
-    filters = listOf(
-        fieldAccess(
-            opcode = Opcode.IPUT_BOOLEAN,
-            smali = "Ldpgmedia/lfvp/api/features/download/DownloadsEligibilityResponse;->downloadAllowed:Z"
-        )
-    )
-)
-
 /** DPG Snowplow tracking SDK entry point for every tracked event. */
 internal object TrackingSdkTrackFingerprint : Fingerprint(
     definingClass = "Lbe/persgroep/tracking/TrackingSDK;",
@@ -94,12 +55,4 @@ internal object GemiusAudienceEventSenderFingerprint : Fingerprint(
     returnType = "V",
     accessFlags = listOf(AccessFlags.PUBLIC),
     parameters = listOf("Lcom/gemius/sdk/audience/AudienceEvent;")
-)
-
-/** Wrapper exception carrying the server-side LfvpError; ctor sees every API failure. */
-internal object LfvpErrorExceptionCtorFingerprint : Fingerprint(
-    definingClass = "Ldpgmedia/lfvp/api/LfvpErrorException;",
-    name = "<init>",
-    returnType = "V",
-    parameters = listOf("Ldpgmedia/lfvp/api/LfvpError;")
 )

@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "2.4.0",
+  "version": "1.0.0",
   "patches": [
     {
       "name": "Remove ads",
@@ -63,35 +63,6 @@
     {
       "name": "Standalone base install",
       "description": "Removes the requiredSplitTypes/splitTypes manifest attributes so the patched base APK installs on its own, without ABI and density splits. The base APK contains no native libraries, so this is safe.",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "be.vmma.vtm.zenderapp",
-          "name": "VTM GO",
-          "description": null,
-          "apkFileType": "APK_REQUIRED",
-          "appIconColor": "#FF0000",
-          "signatures": [
-            "a568b5509ab8f26eb71084fd78cf41ac21d32dd12a8b31da7fbe6fa480826ce7"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "28.261108",
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 32,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Unlock downloads",
-      "description": "Forces the download entitlement flag to true so every user can download episodes and movies for offline playback, regardless of the backend decision.",
       "default": true,
       "category": null,
       "compatiblePackages": [

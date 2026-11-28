@@ -42,9 +42,9 @@ Currently patched app:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.0.0](https://github.com/MORGANlTE/M-Patches/releases/tag/v1.0.0)**&nbsp;&nbsp;•&nbsp;&nbsp;4 patches total
+> **[v1.0.0](https://github.com/MORGANlTE/M-Patches/releases/tag/v1.0.0)**&nbsp;&nbsp;•&nbsp;&nbsp;3 patches total
 <details open>
-<summary>📦 VTM GO&nbsp;&nbsp;•&nbsp;&nbsp;4 patches</summary>
+<summary>📦 VTM GO&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
@@ -52,7 +52,6 @@ Currently patched app:
 | Remove ads | Disables the FreeWheel and MediaTailor ad providers so no pre-rolls, mid-rolls or pause ads are requested or rendered. |  |
 | Remove tracking | Disables the DPG Snowplow tracking SDK, Mux video analytics and Gemius audience measurement. Playback heartbeat requests to the video backend are kept, because playback would otherwise break. |  |
 | Standalone base install | Removes the requiredSplitTypes manifest attribute so a merged split-APK can be installed standalone. |  |
-| Unlock downloads | Removes the client-side download gate so the download button is always available. Note: the VTM GO backend still enforces per-account download entitlement; accounts without download rights will get a server-side error. |  |
 
 </details>
 <!-- PATCHES_END -->
