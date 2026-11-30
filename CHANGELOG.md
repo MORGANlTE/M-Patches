@@ -18,6 +18,24 @@ upstream v2.4.0.
   Mux `Core.dispatchDataEvent`, and Gemius audience/in-stream event senders
 * **VTM GO - Standalone base install:** removes `requiredSplitTypes` handling so
   a merged (APKEditor) base APK installs standalone
+* **VTM GO - Bypass forced-update gate:** makes
+  `ShouldForceUpdateInteractorKt$shouldForceUpdateInteractor$1.shouldUpdate`
+  return `Either.Right(Unit)` immediately, so `StartUpConfig.minimumRequiredVersion`
+  never raises `FvpError.ForcedUpdate`
+* **VTM GO - Auto-accept consent:** makes `ConsentService.collectConsent` return
+  `Unit` immediately, so the consent modal never opens (it is still reachable
+  from the settings screen, because `resurface()` is untouched)
+* **VTM GO - Remove Firebase/GTM tracking:** sets the official
+  `firebase_analytics_collection_deactivated=true` and
+  `google_analytics_adid_collection_enabled=false` manifest switches, no-ops
+  `FirebaseAnalyticsEventTracker.logEvent` and the GTM
+  `TrackingEventsTransmitter.execute`. Firebase core (messaging, remote config)
+  is deliberately untouched because startup and push depend on it
+* **VTM GO - Background play:** removes the `setPlayWhenReady(false)` pause in
+  `ExoPlayerPlayer.setActivityState`, neutralizes the
+  `PlayerTooLongInBackground` destroy path (elapsed-time comparison forced to 0),
+  and no-ops `PlayerInBackgroundLifecycleListener.onResume`. Audio-only: the app
+  has no PiP support
 
 ### 🔧 Improvements
 
