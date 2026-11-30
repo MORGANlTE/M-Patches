@@ -18,6 +18,16 @@ internal object Constants {
         targets = listOf(
             app.morphe.patcher.patch.AppTarget(
                 version = "28.261118",
+                // The Morphe manager matches the APK's versionName AND its build
+                // (versionCode) per ABI. Without an entry it reports
+                // "Unsupported version ... Build ..." (VersionStatus.BUILD_UNSUPPORTED)
+                // even when the versionName matches; proceed-anyway still works.
+                versionCodes = mapOf(
+                    app.morphe.patcher.patch.SupportedAbi.ARM64_V8A to 38177,
+                    app.morphe.patcher.patch.SupportedAbi.ARMEABI_V7A to 38177,
+                    app.morphe.patcher.patch.SupportedAbi.X86_64 to 38177,
+                    app.morphe.patcher.patch.SupportedAbi.X86 to 38177
+                ),
                 minSdk = 32,
                 isExperimental = true
             )
