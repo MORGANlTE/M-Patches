@@ -6,8 +6,8 @@ import app.morphe.patcher.patch.patch
 @Suppress("unused")
 val removeAdsPatch = patch(
     name = "Remove ads",
-    description = "Disables the FreeWheel and MediaTailor ad providers so no pre-rolls, " +
-            "mid-rolls or pause ads are requested or rendered."
+    description = "No more ads in VTM GO. Ads that play before, during or after a video " +
+            "and on the pause screen are never loaded or shown anymore."
 ) {
     compatibleWith(Constants.COMPATIBILITY_VTM_GO)
 

@@ -6,9 +6,9 @@ import app.morphe.patcher.patch.patch
 @Suppress("unused")
 val removeTrackingPatch = patch(
     name = "Remove tracking",
-    description = "Disables the DPG Snowplow tracking SDK, Mux video analytics and " +
-            "Gemius audience measurement. Playback heartbeat requests to the video " +
-            "backend are kept, because playback would otherwise break."
+    description = "Stops the app from sending your viewing data to analytics and audience " +
+            "measurement services. A few anonymous playback pings to the video servers " +
+            "are kept, because playback itself stops working without them."
 ) {
     compatibleWith(Constants.COMPATIBILITY_VTM_GO)
 

@@ -24,15 +24,10 @@ private const val SCREEN_ACTIVE_FLAG = "morphePlayerScreenActive"
 @Suppress("unused")
 val pictureInPicturePatch = patch(
     name = "Picture-in-picture",
-    description = "Adds real PiP: minimizing while a video plays on the player screen keeps " +
-            "it playing in a floating window. The app ships no PiP support at all, so this " +
-            "patch adds it: enables android:supportsPictureInPicture on the main activity, " +
-            "adds an onUserLeaveHint override that enters PiP when the player screen is " +
-            "visible AND playback is running (two static flags maintained from " +
-            "BasePlayer.play/pause and the player fragment's onResume/onPause, so preview " +
-            "players on other screens never trigger it), and leaves the background-play " +
-            "patches untouched so playback also continues when the PiP window is closed. " +
-            "Aspect ratio is fixed at 16:9."
+    description = "Minimize the app while watching and the video keeps playing in a small " +
+            "floating window. Only works while a video is actually playing on the player " +
+            "screen, so small preview videos elsewhere in the app never trigger it. " +
+            "Closing the floating window keeps the sound playing."
 ) {
     compatibleWith(Constants.COMPATIBILITY_VTM_GO)
 

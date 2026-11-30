@@ -6,11 +6,9 @@ import app.morphe.patcher.patch.patch
 @Suppress("unused")
 val autoAcceptConsentPatch = patch(
     name = "Auto-accept consent",
-    description = "Skips the DPG PrivacyGate consent modal that blocks the app on first " +
-            "start (and re-opens whenever no valid consent is cached). Consent reads " +
-            "return 'no consent', which is equivalent to having dismissed everything. " +
-            "The Privacy settings screen still opens the consent modal normally, so " +
-            "consent can be changed there at any time."
+    description = "Skips the privacy/cookies popup when you first open the app, as if you " +
+            "answered \"no to everything\". You can still change this later in the app's " +
+            "privacy settings."
 ) {
     compatibleWith(Constants.COMPATIBILITY_VTM_GO)
 

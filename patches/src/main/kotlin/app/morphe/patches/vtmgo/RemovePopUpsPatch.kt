@@ -7,10 +7,9 @@ import app.morphe.patcher.patch.patch
 @Suppress("unused")
 val removePopUpsPatch = patch(
     name = "Remove pop-ups",
-    description = "Removes the push-notification onboarding screen shown at start-up " +
-            "('Mis niks van je favoriete programma's' with the 'Dit doe ik later' option) " +
-            "and backend-configured marketing overlay pop-ups. Login persuasion dialogs " +
-            "are left alone, because they are part of the sign-in flow."
+    description = "Removes the \"Mis niks van je favoriete programma's\" screen at startup " +
+            "(the one with \"Dit doe ik later\") and promotional pop-ups that VTM can " +
+            "switch on remotely. The normal login screens are left alone."
 ) {
     compatibleWith(Constants.COMPATIBILITY_VTM_GO)
 

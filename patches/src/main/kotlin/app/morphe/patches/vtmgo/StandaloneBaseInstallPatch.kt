@@ -6,9 +6,9 @@ import app.morphe.patcher.patch.patch
 @Suppress("unused")
 val standaloneBaseInstallPatch = patch(
     name = "Standalone base install",
-    description = "Removes the requiredSplitTypes/splitTypes manifest attributes so the " +
-            "patched base APK installs on its own, without ABI and density splits. " +
-            "The base APK contains no native libraries, so this is safe."
+    description = "Makes the merged VTM GO APK install on its own. VTM GO normally only " +
+            "installs as a bundle of split files from the Play Store; this removes the " +
+            "\"needs the other pieces\" flag so Android accepts the single merged file."
 ) {
     compatibleWith(Constants.COMPATIBILITY_VTM_GO)
 

@@ -6,11 +6,9 @@ import app.morphe.patcher.patch.patch
 @Suppress("unused")
 val bypassForcedUpdatePatch = patch(
     name = "Bypass forced-update gate",
-    description = "The startup sequence asks the backend for the minimum required app " +
-            "version and shows a blocking 'update the app' screen when the backend version " +
-            "is not older than the installed one. This patch makes that check always " +
-            "answer 'no update needed', so the app starts normally even when DPG blocks " +
-            "older builds. Server-side feature breaks may still occur."
+    description = "Skips the \"update the app before you can continue\" screen that VTM GO " +
+            "shows when the makers mark your version as too old. Warning: if the servers " +
+            "really do require a newer version, some things may still not work."
 ) {
     compatibleWith(Constants.COMPATIBILITY_VTM_GO)
 

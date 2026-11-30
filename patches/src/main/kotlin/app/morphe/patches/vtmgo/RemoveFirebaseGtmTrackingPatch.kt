@@ -7,13 +7,9 @@ import app.morphe.patcher.patch.patch
 @Suppress("unused")
 val removeFirebaseGtmTrackingPatch = patch(
     name = "Remove Firebase/GTM tracking",
-    description = "Extends 'Remove tracking' to Google's side: disables Google Analytics " +
-            "collection through the official firebase_analytics_collection_deactivated and " +
-            "google_analytics_adid_collection_enabled manifest switches, no-ops the app's " +
-            "Firebase Analytics event logger and the GTM tag that feeds events into the " +
-            "DPG tracking SDK. Firebase core (push messaging, remote config, crashlytics " +
-            "infrastructure) is deliberately left untouched, because startup and push " +
-            "depend on it."
+    description = "Also turns off Google's analytics inside the app. Push notifications and " +
+            "the basics the app needs to start are left alone, because they depend on the " +
+            "same Google services."
 ) {
     compatibleWith(Constants.COMPATIBILITY_VTM_GO)
 
