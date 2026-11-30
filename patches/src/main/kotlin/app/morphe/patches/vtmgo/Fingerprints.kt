@@ -183,3 +183,26 @@ internal object MobileNavigateToMarketingPopUpFingerprint : Fingerprint(
         "Lbe/persgroep/lfvp/marketingmodels/domain/MarketingTrackingMetaData;"
     )
 )
+
+/**
+ * The mobile player screen fragment; its onStop pauses the video player view
+ * whenever the activity is not merely changing configuration — this is what
+ * pauses playback when the user leaves the app. onPause/onStop take no
+ * parameters, so accessFlags are deliberately omitted (the matcher rejects
+ * some flag combinations even for provably-existing methods).
+ */
+internal object LfvpVideoPlayerFragmentOnStopFingerprint : Fingerprint(
+    definingClass = "Lbe/persgroep/lfvp/videoplayer/presentation/LfvpVideoPlayerFragment;",
+    name = "onStop",
+    returnType = "V"
+)
+
+/**
+ * The popcorn fullscreen player fragment (VideoPlayerActivity host); same
+ * pause-on-stop behavior for that player path.
+ */
+internal object PopcornVideoPlayerFragmentOnStopFingerprint : Fingerprint(
+    definingClass = "Lnet/persgroep/popcorn/VideoPlayerFragment;",
+    name = "onStop",
+    returnType = "V"
+)

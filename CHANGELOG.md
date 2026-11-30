@@ -32,9 +32,11 @@ upstream v2.4.0.
   `TrackingEventsTransmitter.execute`. Firebase core (messaging, remote config)
   is deliberately untouched because startup and push depend on it
 * **VTM GO - Background play:** keeps playback running in the background by
-  neutralizing three separate pause/teardown mechanisms: the player screen's
+  neutralizing four separate pause/teardown mechanisms: the player screen's
   "pause when hidden" lifecycle effect (pauses `PlayerImpl` on stop, replays on
-  start), the `setPlayWhenReady(false)` pause in
+  start), the `onStop` handlers of both player fragments
+  (`LfvpVideoPlayerFragment` — the one users actually hit on Home — and the
+  popcorn `VideoPlayerFragment`), the `setPlayWhenReady(false)` pause in
   `ExoPlayerPlayer.setActivityState`, and the `PlayerTooLongInBackground`
   destroy path (elapsed-time comparison forced to 0) plus
   `PlayerInBackgroundLifecycleListener.onResume`. Audio-only: the app has no

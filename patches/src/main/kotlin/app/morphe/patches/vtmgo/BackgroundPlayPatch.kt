@@ -111,5 +111,39 @@ val backgroundPlayPatch = patch(
                 return-object v0
             """
         )
+
+        // 5) The player screen fragment's own onStop pauses the player view when the
+        //    activity is not merely changing configuration. This is the app-layer
+        //    pause the user actually hits on Home, independent of the effect in
+        //    step 4. Remove only the pause invocation; super.onStop() and the
+        //    null-checks stay. When the player screen is really closed, teardown
+        //    happens through onDestroyView/destroy regardless.
+        val lfvpOnStop = LfvpVideoPlayerFragmentOnStopFingerprint.method
+        val lfvpStopIns = lfvpOnStop.implementation?.instructions?.toList()
+            ?: throw PatchException("LfvpVideoPlayerFragment.onStop has no implementation")
+        val lfvpPauseIdx = lfvpStopIns.indexOfFirst {
+            it is ReferenceInstruction &&
+                (it.reference as? MethodReference)?.name == "pause\$1"
+        }
+        if (lfvpPauseIdx == -1) {
+            throw PatchException("pause\$1 call not found in LfvpVideoPlayerFragment.onStop")
+        }
+        lfvpOnStop.removeInstructions(lfvpPauseIdx, 1)
+
+        // 6) Same behavior in the popcorn fullscreen player fragment
+        //    (VideoPlayerActivity path).
+        val popcornOnStop = PopcornVideoPlayerFragmentOnStopFingerprint.method
+        val popcornStopIns = popcornOnStop.implementation?.instructions?.toList()
+            ?: throw PatchException("VideoPlayerFragment.onStop has no implementation")
+        val popcornPauseIdx = popcornStopIns.indexOfFirst {
+            it is ReferenceInstruction && run {
+                val ref = it.reference as? MethodReference ?: return@run false
+                ref.name == "pause" && ref.parameterTypes.isEmpty() && ref.returnType == "V"
+            }
+        }
+        if (popcornPauseIdx == -1) {
+            throw PatchException("pause() call not found in VideoPlayerFragment.onStop")
+        }
+        popcornOnStop.removeInstructions(popcornPauseIdx, 1)
     }
 }
