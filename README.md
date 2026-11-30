@@ -42,18 +42,30 @@ Currently patched app:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.0.0](https://github.com/MORGANlTE/M-Patches/releases/tag/v1.0.0)**&nbsp;&nbsp;•&nbsp;&nbsp;3 patches total
+> **[v1.1.0](https://github.com/MORGANlTE/M-Patches/releases/tag/v1.1.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;9 patches total
 <details open>
-<summary>📦 VTM GO&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
+<summary>📦 VTM GO&nbsp;&nbsp;•&nbsp;&nbsp;9 patches</summary>
 <br>
+
+**🎯 Supported versions:**
+
+| 🧪&nbsp;28.261118 |
+| :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
-| Remove ads | Disables all in App advertisements (the FreeWheel and MediaTailor ad providers so no pre-rolls, mid-rolls or pause ads are requested or rendered). |  |
-| Remove tracking | Disables all tracking (the DPG Snowplow tracking SDK, Mux video analytics and Gemius audience measurement). Playback heartbeat requests to the video backend are kept, because playback would otherwise break. |  |
-| Standalone base install | Removes the requiredSplitTypes manifest attribute so a merged split-APK can be installed standalone. |  |
+| [Auto-accept consent](#auto-accept-consent) | Skips the DPG PrivacyGate consent modal that blocks the app on first start (and re-opens whenever no valid consent is cached). Consent reads return 'no consent', which is equivalent to having dismissed everything. The Privacy settings screen still opens the consent modal normally, so consent can be changed there at any time. |  |
+| [Background play](#background-play) | Lets playback continue when the app is backgrounded or the screen is turned off. Three independent pause/teardown mechanisms are neutralized: the player screen's 'pause when hidden' lifecycle effect, the popcorn player's pause-on-activity-pause, and the destroy-after-maxPlayerInBackgroundTimeMs self-destruct (which also closes the player screen). There is no picture-in-picture: the app contains no PiP code at all, so playback is audio-only while in the background. |  |
+| [Bypass forced-update gate](#bypass-forced-update-gate) | The startup sequence asks the backend for the minimum required app version and shows a blocking 'update the app' screen when the backend version is not older than the installed one. This patch makes that check always answer 'no update needed', so the app starts normally even when DPG blocks older builds. Server-side feature breaks may still occur. |  |
+| [Picture-in-picture](#picture-in-picture) | Adds real PiP: minimizing while a video plays on the player screen keeps it playing in a floating window. The app ships no PiP support at all, so this patch adds it: enables android:supportsPictureInPicture on the main activity, adds an onUserLeaveHint override that enters PiP when the player screen is visible AND playback is running (two static flags maintained from BasePlayer.play/pause and the player fragment's onResume/onPause, so preview players on other screens never trigger it), and leaves the background-play patches untouched so playback also continues when the PiP window is closed. Aspect ratio is fixed at 16:9. |  |
+| [Remove Firebase/GTM tracking](#remove-firebase-gtm-tracking) | Extends 'Remove tracking' to Google's side: disables Google Analytics collection through the official firebase_analytics_collection_deactivated and google_analytics_adid_collection_enabled manifest switches, no-ops the app's Firebase Analytics event logger and the GTM tag that feeds events into the DPG tracking SDK. Firebase core (push messaging, remote config, crashlytics infrastructure) is deliberately left untouched, because startup and push depend on it. |  |
+| [Remove ads](#remove-ads) | Disables the FreeWheel and MediaTailor ad providers so no pre-rolls, mid-rolls or pause ads are requested or rendered. |  |
+| [Remove pop-ups](#remove-pop-ups) | Removes the push-notification onboarding screen shown at start-up ('Mis niks van je favoriete programma's' with the 'Dit doe ik later' option) and backend-configured marketing overlay pop-ups. Login persuasion dialogs are left alone, because they are part of the sign-in flow. |  |
+| [Remove tracking](#remove-tracking) | Disables the DPG Snowplow tracking SDK, Mux video analytics and Gemius audience measurement. Playback heartbeat requests to the video backend are kept, because playback would otherwise break. |  |
+| [Standalone base install](#standalone-base-install) | Removes the requiredSplitTypes/splitTypes manifest attributes so the patched base APK installs on its own, without ABI and density splits. The base APK contains no native libraries, so this is safe. |  |
 
 </details>
+
 <!-- PATCHES_END -->
 
 &nbsp;

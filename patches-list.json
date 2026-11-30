@@ -1,7 +1,152 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "patches": [
+    {
+      "name": "Auto-accept consent",
+      "description": "Skips the DPG PrivacyGate consent modal that blocks the app on first start (and re-opens whenever no valid consent is cached). Consent reads return 'no consent', which is equivalent to having dismissed everything. The Privacy settings screen still opens the consent modal normally, so consent can be changed there at any time.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "be.vmma.vtm.zenderapp",
+          "name": "VTM GO",
+          "description": null,
+          "apkFileType": "APK_REQUIRED",
+          "appIconColor": "#FFFFFF",
+          "signatures": [
+            "a568b5509ab8f26eb71084fd78cf41ac21d32dd12a8b31da7fbe6fa480826ce7"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "28.261118",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Background play",
+      "description": "Lets playback continue when the app is backgrounded or the screen is turned off. Three independent pause/teardown mechanisms are neutralized: the player screen's 'pause when hidden' lifecycle effect, the popcorn player's pause-on-activity-pause, and the destroy-after-maxPlayerInBackgroundTimeMs self-destruct (which also closes the player screen). There is no picture-in-picture: the app contains no PiP code at all, so playback is audio-only while in the background.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "be.vmma.vtm.zenderapp",
+          "name": "VTM GO",
+          "description": null,
+          "apkFileType": "APK_REQUIRED",
+          "appIconColor": "#FFFFFF",
+          "signatures": [
+            "a568b5509ab8f26eb71084fd78cf41ac21d32dd12a8b31da7fbe6fa480826ce7"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "28.261118",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Bypass forced-update gate",
+      "description": "The startup sequence asks the backend for the minimum required app version and shows a blocking 'update the app' screen when the backend version is not older than the installed one. This patch makes that check always answer 'no update needed', so the app starts normally even when DPG blocks older builds. Server-side feature breaks may still occur.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "be.vmma.vtm.zenderapp",
+          "name": "VTM GO",
+          "description": null,
+          "apkFileType": "APK_REQUIRED",
+          "appIconColor": "#FFFFFF",
+          "signatures": [
+            "a568b5509ab8f26eb71084fd78cf41ac21d32dd12a8b31da7fbe6fa480826ce7"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "28.261118",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Picture-in-picture",
+      "description": "Adds real PiP: minimizing while a video plays on the player screen keeps it playing in a floating window. The app ships no PiP support at all, so this patch adds it: enables android:supportsPictureInPicture on the main activity, adds an onUserLeaveHint override that enters PiP when the player screen is visible AND playback is running (two static flags maintained from BasePlayer.play/pause and the player fragment's onResume/onPause, so preview players on other screens never trigger it), and leaves the background-play patches untouched so playback also continues when the PiP window is closed. Aspect ratio is fixed at 16:9.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "be.vmma.vtm.zenderapp",
+          "name": "VTM GO",
+          "description": null,
+          "apkFileType": "APK_REQUIRED",
+          "appIconColor": "#FFFFFF",
+          "signatures": [
+            "a568b5509ab8f26eb71084fd78cf41ac21d32dd12a8b31da7fbe6fa480826ce7"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "28.261118",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove Firebase/GTM tracking",
+      "description": "Extends 'Remove tracking' to Google's side: disables Google Analytics collection through the official firebase_analytics_collection_deactivated and google_analytics_adid_collection_enabled manifest switches, no-ops the app's Firebase Analytics event logger and the GTM tag that feeds events into the DPG tracking SDK. Firebase core (push messaging, remote config, crashlytics infrastructure) is deliberately left untouched, because startup and push depend on it.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "be.vmma.vtm.zenderapp",
+          "name": "VTM GO",
+          "description": null,
+          "apkFileType": "APK_REQUIRED",
+          "appIconColor": "#FFFFFF",
+          "signatures": [
+            "a568b5509ab8f26eb71084fd78cf41ac21d32dd12a8b31da7fbe6fa480826ce7"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "28.261118",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
     {
       "name": "Remove ads",
       "description": "Disables the FreeWheel and MediaTailor ad providers so no pre-rolls, mid-rolls or pause ads are requested or rendered.",
@@ -20,7 +165,36 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "28.261108",
+              "version": "28.261118",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove pop-ups",
+      "description": "Removes the push-notification onboarding screen shown at start-up ('Mis niks van je favoriete programma's' with the 'Dit doe ik later' option) and backend-configured marketing overlay pop-ups. Login persuasion dialogs are left alone, because they are part of the sign-in flow.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "be.vmma.vtm.zenderapp",
+          "name": "VTM GO",
+          "description": null,
+          "apkFileType": "APK_REQUIRED",
+          "appIconColor": "#FFFFFF",
+          "signatures": [
+            "a568b5509ab8f26eb71084fd78cf41ac21d32dd12a8b31da7fbe6fa480826ce7"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "28.261118",
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 32,
@@ -49,7 +223,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "28.261108",
+              "version": "28.261118",
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 32,
@@ -78,7 +252,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "28.261108",
+              "version": "28.261118",
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 32,

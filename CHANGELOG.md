@@ -1,3 +1,17 @@
+## [1.1.0](https://github.com/MORGANlTE/M-Patches/compare/v1.0.0...v1.1.0) (2026-11-30)
+
+### ✨ New Features
+
+* **vtmgo:** add forced-update bypass, auto-consent, Firebase/GTM tracking removal and background play patches ([636059e](https://github.com/MORGANlTE/M-Patches/commit/636059e699ad182230e0a8123c0285583adff696))
+* **vtmgo:** add Picture-in-picture patch ([3c5f021](https://github.com/MORGANlTE/M-Patches/commit/3c5f02114cab5d5202695ad01ef5b010ba2132ba))
+* **vtmgo:** add Remove pop-ups patch; fix background play by neutralizing the pause-when-hidden effect ([7088942](https://github.com/MORGANlTE/M-Patches/commit/70889420263b38cbd2f9050949d55f23b3c1758b))
+* **vtmgo:** restore release automation and document fork changes in changelog ([0277484](https://github.com/MORGANlTE/M-Patches/commit/027748480af412a7cc4052fb4027f2605eceaab6))
+
+### 🐛 Bug Fixes
+
+* **vtmgo:** background play — remove the fragment onStop pauses users actually hit ([b0e8e1c](https://github.com/MORGANlTE/M-Patches/commit/b0e8e1cb790b2e018166a19ba109d3e92005b4bc))
+* **vtmgo:** correct target app version to 28.261118 ([0a8ea72](https://github.com/MORGANlTE/M-Patches/commit/0a8ea72c9832f50643c1aa75cf4c95446a1eb191))
+
 # M-Patches (fork) — local changes
 
 > Hand-maintained section for this fork. semantic-release regenerates the
