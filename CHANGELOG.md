@@ -1,3 +1,35 @@
+# M-Patches (fork) — local changes
+
+> Hand-maintained section for this fork. semantic-release regenerates the
+> per-release sections below from conventional commits and will rewrite this
+> file on the next release; keep this section accurate when it does.
+
+## [1.0.0] — VTM GO bundle (2026-11-28)
+
+Initial VTM GO (`be.vmma.vtm.zenderapp`) patch bundle for Morphe, based on
+upstream v2.4.0.
+
+### ✨ New Features
+
+* **VTM GO - Remove ads:** disables `AdsProviderFactoryImpl.canProvideFor` so no
+  FreeWheel client-side ads, MediaTailor SSAI, or pause ads are requested or
+  rendered
+* **VTM GO - Remove tracking:** no-ops the DPG Snowplow `TrackingSDK.track`,
+  Mux `Core.dispatchDataEvent`, and Gemius audience/in-stream event senders
+* **VTM GO - Standalone base install:** removes `requiredSplitTypes` handling so
+  a merged (APKEditor) base APK installs standalone
+
+### 🔧 Improvements
+
+* Rebranded the bundle as **M-Patches** (VTM GO-only; "Unlock downloads" patch
+  removed before release), bundle signed with the fork's Ed25519 key and branded
+  with the Killjoy icon
+* `patches-bundle.json` manifest points at the fork's own GitHub release
+  (`MORGANlTE/M-Patches`)
+
+> Note: the `## [2.4.0]` entry below is **upstream MorpheApp's** release and is
+> not part of this fork's changes.
+
 ## [2.4.0](https://github.com/MorpheApp/morphe-patches/compare/v2.3.0...v2.4.0) (2026-11-26)
 
 ### ✨ New Features
