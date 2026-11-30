@@ -17,7 +17,7 @@ internal object Constants {
         ),
         targets = listOf(
             app.morphe.patcher.patch.AppTarget(
-                version = "28.261108",
+                version = "28.261118",
                 minSdk = 32,
                 isExperimental = true
             )
