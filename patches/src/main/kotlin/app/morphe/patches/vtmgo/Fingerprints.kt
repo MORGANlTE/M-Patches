@@ -132,3 +132,54 @@ internal object PlayerInBackgroundOnResumeFingerprint : Fingerprint(
     returnType = "V",
     accessFlags = listOf(AccessFlags.PUBLIC)
 )
+
+/**
+ * Start-up sequence step that shows the push-notification onboarding screen
+ * ("Mis niks van je favoriete programma's" / "Dit doe ik later") before the
+ * privacy gate. The first parameter (the ShouldEnrollUserForPushesInteractor
+ * lambda) and the ContinuationImpl are version-specific synthetic types; they
+ * are pinned here because the class holds several top-level functions.
+ */
+internal object EnsureRequestPushNotificationPermissionFingerprint : Fingerprint(
+    definingClass = "Lcoil3/util/BitmapsKt;",
+    name = "ensureRequestPushNotificationPermission",
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf(
+        "Lkotlinx/coroutines/flow/FlowCollector;",
+        "Lbe/persgroep/lfvp/common/presentation/b;",
+        "Lbe/persgroep/lfvp/components/push/PushOnboardingAwaiter;",
+        "Lkotlin/coroutines/jvm/internal/ContinuationImpl;"
+    )
+)
+
+/**
+ * Flow collector of the player screen's "pause when hidden" effect: on lifecycle
+ * stop it pauses PlayerImpl and remembers it, on start it plays again. This is
+ * the mechanism that pauses playback when the user leaves the app. The first
+ * parameter (Lifecycle.Event) is obfuscated in release builds.
+ */
+internal object PauseWhenHiddenEmitFingerprint : Fingerprint(
+    definingClass = "Lbe/persgroep/lfvp/libs/player/presentation/PauseWhenHiddenKt\$enforcePauseWhenHidden\$2;",
+    name = "emit",
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf(
+        "Ldx2;",
+        "Lkotlin/coroutines/Continuation;"
+    )
+)
+
+/**
+ * Mobile navigation entry point for backend-configured marketing overlays
+ * (pop-up screens pushed by the storefront config). The NavHostController
+ * parameter is obfuscated in release builds.
+ */
+internal object MobileNavigateToMarketingPopUpFingerprint : Fingerprint(
+    definingClass = "Lbe/persgroep/vtmgo/components/navigation/MobileVtmGoNavigator;",
+    name = "navigateToMarketingPopUp",
+    returnType = "V",
+    parameters = listOf(
+        "Leq3;",
+        "Lbe/persgroep/lfvp/marketingmodels/domain/MarketingOverlay\$PopUp;",
+        "Lbe/persgroep/lfvp/marketingmodels/domain/MarketingTrackingMetaData;"
+    )
+)

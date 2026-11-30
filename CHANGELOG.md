@@ -31,11 +31,21 @@ upstream v2.4.0.
   `FirebaseAnalyticsEventTracker.logEvent` and the GTM
   `TrackingEventsTransmitter.execute`. Firebase core (messaging, remote config)
   is deliberately untouched because startup and push depend on it
-* **VTM GO - Background play:** removes the `setPlayWhenReady(false)` pause in
-  `ExoPlayerPlayer.setActivityState`, neutralizes the
-  `PlayerTooLongInBackground` destroy path (elapsed-time comparison forced to 0),
-  and no-ops `PlayerInBackgroundLifecycleListener.onResume`. Audio-only: the app
-  has no PiP support
+* **VTM GO - Background play:** keeps playback running in the background by
+  neutralizing three separate pause/teardown mechanisms: the player screen's
+  "pause when hidden" lifecycle effect (pauses `PlayerImpl` on stop, replays on
+  start), the `setPlayWhenReady(false)` pause in
+  `ExoPlayerPlayer.setActivityState`, and the `PlayerTooLongInBackground`
+  destroy path (elapsed-time comparison forced to 0) plus
+  `PlayerInBackgroundLifecycleListener.onResume`. Audio-only: the app has no
+  PiP support
+* **VTM GO - Remove pop-ups:** skips the push-notification onboarding screen at
+  start-up ("Mis niks van je favoriete programma's" / "Dit doe ik later") by
+  no-op'ing `ensureRequestPushNotificationPermission`, and blocks
+  backend-configured marketing overlay pop-ups via
+  `MobileVtmGoNavigator.navigateToMarketingPopUp`. The notifications entry in
+  Settings still opens the onboarding screen; login persuasion dialogs are
+  untouched
 
 ### 🔧 Improvements
 

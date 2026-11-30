@@ -2,6 +2,7 @@ package app.morphe.patches.vtmgo
 
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.removeInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.patch
@@ -17,12 +18,12 @@ import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 val backgroundPlayPatch = patch(
     name = "Background play",
     description = "Lets playback continue when the app is backgrounded or the screen is " +
-            "turned off. The stock player pauses ExoPlayer as soon as the activity pauses " +
-            "and destroys it when it stayed in the background longer than the backend's " +
-            "maxPlayerInBackgroundTimeMs (which also closes the player screen). This " +
-            "patch keeps the player running and removes both the pause and the " +
-            "self-destruct. There is no picture-in-picture: the app contains no PiP code " +
-            "at all, so playback is audio-only while in the background."
+            "turned off. Three independent pause/teardown mechanisms are neutralized: " +
+            "the player screen's 'pause when hidden' lifecycle effect, the popcorn " +
+            "player's pause-on-activity-pause, and the destroy-after-" +
+            "maxPlayerInBackgroundTimeMs self-destruct (which also closes the player " +
+            "screen). There is no picture-in-picture: the app contains no PiP code at " +
+            "all, so playback is audio-only while in the background."
 ) {
     compatibleWith(Constants.COMPATIBILITY_VTM_GO)
 
@@ -94,5 +95,21 @@ val backgroundPlayPatch = patch(
         //    callback, which finishes the player activity (or reloads the fragment
         //    player) after the same backend limit. No-op it.
         PlayerInBackgroundOnResumeFingerprint.method.addInstruction(0, "return-void")
+
+        // 4) The player screen runs a "pause when hidden" effect that collects
+        //    lifecycle events: on stop it pauses PlayerImpl (remembering it in a local
+        //    flag), on start it plays again. This is the actual pause-on-home
+        //    mechanism at the app layer, independent of the popcorn-level
+        //    setActivityState handling above. Ignoring all lifecycle events here
+        //    keeps playback running when the app is backgrounded; the flag the
+        //    effect uses to decide on replaying is local, so nothing else observes it.
+        //    Suspend function, so return the Unit object.
+        PauseWhenHiddenEmitFingerprint.method.addInstructions(
+            0,
+            """
+                sget-object v0, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;
+                return-object v0
+            """
+        )
     }
 }
