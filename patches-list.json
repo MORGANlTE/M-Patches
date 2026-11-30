@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "patches": [
     {
       "name": "Auto-accept consent",
@@ -21,7 +21,12 @@
           "targets": [
             {
               "version": "28.261118",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 38177,
+                "ARMEABI_V7A": 38177,
+                "X86_64": 38177,
+                "X86": 38177
+              },
               "isExperimental": true,
               "minSdk": 32,
               "description": null
@@ -50,7 +55,12 @@
           "targets": [
             {
               "version": "28.261118",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 38177,
+                "ARMEABI_V7A": 38177,
+                "X86_64": 38177,
+                "X86": 38177
+              },
               "isExperimental": true,
               "minSdk": 32,
               "description": null
@@ -79,7 +89,12 @@
           "targets": [
             {
               "version": "28.261118",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 38177,
+                "ARMEABI_V7A": 38177,
+                "X86_64": 38177,
+                "X86": 38177
+              },
               "isExperimental": true,
               "minSdk": 32,
               "description": null
@@ -108,7 +123,12 @@
           "targets": [
             {
               "version": "28.261118",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 38177,
+                "ARMEABI_V7A": 38177,
+                "X86_64": 38177,
+                "X86": 38177
+              },
               "isExperimental": true,
               "minSdk": 32,
               "description": null
@@ -137,7 +157,12 @@
           "targets": [
             {
               "version": "28.261118",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 38177,
+                "ARMEABI_V7A": 38177,
+                "X86_64": 38177,
+                "X86": 38177
+              },
               "isExperimental": true,
               "minSdk": 32,
               "description": null
@@ -166,7 +191,12 @@
           "targets": [
             {
               "version": "28.261118",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 38177,
+                "ARMEABI_V7A": 38177,
+                "X86_64": 38177,
+                "X86": 38177
+              },
               "isExperimental": true,
               "minSdk": 32,
               "description": null
@@ -195,7 +225,12 @@
           "targets": [
             {
               "version": "28.261118",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 38177,
+                "ARMEABI_V7A": 38177,
+                "X86_64": 38177,
+                "X86": 38177
+              },
               "isExperimental": true,
               "minSdk": 32,
               "description": null
@@ -224,7 +259,12 @@
           "targets": [
             {
               "version": "28.261118",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 38177,
+                "ARMEABI_V7A": 38177,
+                "X86_64": 38177,
+                "X86": 38177
+              },
               "isExperimental": true,
               "minSdk": 32,
               "description": null
@@ -253,7 +293,12 @@
           "targets": [
             {
               "version": "28.261118",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 38177,
+                "ARMEABI_V7A": 38177,
+                "X86_64": 38177,
+                "X86": 38177
+              },
               "isExperimental": true,
               "minSdk": 32,
               "description": null

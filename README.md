@@ -42,7 +42,7 @@ Currently patched app:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.1.1](https://github.com/MORGANlTE/M-Patches/releases/tag/v1.1.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;9 patches total
+> **[v1.1.2](https://github.com/MORGANlTE/M-Patches/releases/tag/v1.1.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;9 patches total
 <details open>
 <summary>📦 VTM GO&nbsp;&nbsp;•&nbsp;&nbsp;9 patches</summary>
 <br>
