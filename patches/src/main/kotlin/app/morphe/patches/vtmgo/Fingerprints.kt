@@ -206,3 +206,38 @@ internal object PopcornVideoPlayerFragmentOnStopFingerprint : Fingerprint(
     name = "onStop",
     returnType = "V"
 )
+
+/**
+ * Popcorn BasePlayer play/pause: the concrete implementations every player flow
+ * goes through (no subclass overrides them). Used to maintain a static
+ * 'is playing' flag for the PiP entry condition. Both methods have free
+ * registers at entry (v0 is written before it is read).
+ */
+internal object BasePlayerPlayFingerprint : Fingerprint(
+    definingClass = "Lnet/persgroep/popcorn/player/BasePlayer;",
+    name = "play",
+    returnType = "V"
+)
+
+internal object BasePlayerPauseFingerprint : Fingerprint(
+    definingClass = "Lnet/persgroep/popcorn/player/BasePlayer;",
+    name = "pause",
+    returnType = "V"
+)
+
+/**
+ * The mobile player screen fragment's onResume/onPause: maintains the static
+ * 'player screen is visible' flag so PiP is only entered from the player screen
+ * (preview players on other screens also call BasePlayer.play).
+ */
+internal object LfvpVideoPlayerFragmentOnResumeFingerprint : Fingerprint(
+    definingClass = "Lbe/persgroep/lfvp/videoplayer/presentation/LfvpVideoPlayerFragment;",
+    name = "onResume",
+    returnType = "V"
+)
+
+internal object LfvpVideoPlayerFragmentOnPauseFingerprint : Fingerprint(
+    definingClass = "Lbe/persgroep/lfvp/videoplayer/presentation/LfvpVideoPlayerFragment;",
+    name = "onPause",
+    returnType = "V"
+)

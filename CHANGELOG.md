@@ -39,8 +39,16 @@ upstream v2.4.0.
   popcorn `VideoPlayerFragment`), the `setPlayWhenReady(false)` pause in
   `ExoPlayerPlayer.setActivityState`, and the `PlayerTooLongInBackground`
   destroy path (elapsed-time comparison forced to 0) plus
-  `PlayerInBackgroundLifecycleListener.onResume`. Audio-only: the app has no
-  PiP support
+  `PlayerInBackgroundLifecycleListener.onResume`
+* **VTM GO - Picture-in-picture:** adds real PiP video support (the app has none
+  of its own). The patcher injects two new static flags (`morpheIsPlaying` on
+  the base player, `morphePlayerScreenActive` on the player fragment) that track
+  whether the player screen is open and actually playing, and adds an
+  `onUserLeaveHint` override to `VtmGoMainActivity` that enters 16:9
+  picture-in-picture mode when you minimize during playback. `supportsPictureInPicture`
+  is enabled on the main and player activities. PiP only engages from the player
+  screen while playing — preview players never trigger it. Closing the PiP
+  window keeps audio playing (matches the Background play patch behaviour)
 * **VTM GO - Remove pop-ups:** skips the push-notification onboarding screen at
   start-up ("Mis niks van je favoriete programma's" / "Dit doe ik later") by
   no-op'ing `ensureRequestPushNotificationPermission`, and blocks
