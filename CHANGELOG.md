@@ -1,3 +1,9 @@
+## [1.1.3](https://github.com/MORGANlTE/M-Patches/compare/v1.1.2...v1.1.3) (2026-11-30)
+
+### 🐛 Bug Fixes
+
+* **vtmgo:** rewrite patch descriptions in plain language ([c3539da](https://github.com/MORGANlTE/M-Patches/commit/c3539da60a977706d5253f9df25a2fd26c21c335))
+
 ## [1.1.2](https://github.com/MORGANlTE/M-Patches/compare/v1.1.1...v1.1.2) (2026-11-30)
 
 ### 🐛 Bug Fixes

@@ -42,7 +42,7 @@ Currently patched app:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.1.2](https://github.com/MORGANlTE/M-Patches/releases/tag/v1.1.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;9 patches total
+> **[v1.1.3](https://github.com/MORGANlTE/M-Patches/releases/tag/v1.1.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;9 patches total
 <details open>
 <summary>📦 VTM GO&nbsp;&nbsp;•&nbsp;&nbsp;9 patches</summary>
 <br>
@@ -54,15 +54,15 @@ Currently patched app:
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
-| [Auto-accept consent](#auto-accept-consent) | Skips the DPG PrivacyGate consent modal that blocks the app on first start (and re-opens whenever no valid consent is cached). Consent reads return 'no consent', which is equivalent to having dismissed everything. The Privacy settings screen still opens the consent modal normally, so consent can be changed there at any time. |  |
-| [Background play](#background-play) | Lets playback continue when the app is backgrounded or the screen is turned off. Five independent pause/teardown mechanisms are neutralized: the player screen's 'pause when hidden' lifecycle effect, the onStop handlers of both player fragments, the popcorn player's pause-on-activity-pause, and the destroy-after-maxPlayerInBackgroundTimeMs self-destruct (which also closes the player screen). Combine with the Picture-in-picture patch to keep watching the video in a floating window. |  |
-| [Bypass forced-update gate](#bypass-forced-update-gate) | The startup sequence asks the backend for the minimum required app version and shows a blocking 'update the app' screen when the backend version is not older than the installed one. This patch makes that check always answer 'no update needed', so the app starts normally even when DPG blocks older builds. Server-side feature breaks may still occur. |  |
-| [Picture-in-picture](#picture-in-picture) | Adds real PiP: minimizing while a video plays on the player screen keeps it playing in a floating window. The app ships no PiP support at all, so this patch adds it: enables android:supportsPictureInPicture on the main activity, adds an onUserLeaveHint override that enters PiP when the player screen is visible AND playback is running (two static flags maintained from BasePlayer.play/pause and the player fragment's onResume/onPause, so preview players on other screens never trigger it), and leaves the background-play patches untouched so playback also continues when the PiP window is closed. Aspect ratio is fixed at 16:9. |  |
-| [Remove Firebase/GTM tracking](#remove-firebase-gtm-tracking) | Extends 'Remove tracking' to Google's side: disables Google Analytics collection through the official firebase_analytics_collection_deactivated and google_analytics_adid_collection_enabled manifest switches, no-ops the app's Firebase Analytics event logger and the GTM tag that feeds events into the DPG tracking SDK. Firebase core (push messaging, remote config, crashlytics infrastructure) is deliberately left untouched, because startup and push depend on it. |  |
-| [Remove ads](#remove-ads) | Disables the FreeWheel and MediaTailor ad providers so no pre-rolls, mid-rolls or pause ads are requested or rendered. |  |
-| [Remove pop-ups](#remove-pop-ups) | Removes the push-notification onboarding screen shown at start-up ('Mis niks van je favoriete programma's' with the 'Dit doe ik later' option) and backend-configured marketing overlay pop-ups. Login persuasion dialogs are left alone, because they are part of the sign-in flow. |  |
-| [Remove tracking](#remove-tracking) | Disables the DPG Snowplow tracking SDK, Mux video analytics and Gemius audience measurement. Playback heartbeat requests to the video backend are kept, because playback would otherwise break. |  |
-| [Standalone base install](#standalone-base-install) | Removes the requiredSplitTypes/splitTypes manifest attributes so the patched base APK installs on its own, without ABI and density splits. The base APK contains no native libraries, so this is safe. |  |
+| [Auto-accept consent](#auto-accept-consent) | Skips the privacy/cookies popup when you first open the app, as if you answered "no to everything". You can still change this later in the app's privacy settings. |  |
+| [Background play](#background-play) | Video and audio keep playing when you switch to another app or turn off the screen, instead of pausing. Use it together with Picture-in-picture to keep the video visible in a small window. |  |
+| [Bypass forced-update gate](#bypass-forced-update-gate) | Skips the "update the app before you can continue" screen that VTM GO shows when the makers mark your version as too old. Warning: if the servers really do require a newer version, some things may still not work. |  |
+| [Picture-in-picture](#picture-in-picture) | Minimize the app while watching and the video keeps playing in a small floating window. Only works while a video is actually playing on the player screen, so small preview videos elsewhere in the app never trigger it. Closing the floating window keeps the sound playing. |  |
+| [Remove Firebase/GTM tracking](#remove-firebase-gtm-tracking) | Also turns off Google's analytics inside the app. Push notifications and the basics the app needs to start are left alone, because they depend on the same Google services. |  |
+| [Remove ads](#remove-ads) | No more ads in VTM GO. Ads that play before, during or after a video and on the pause screen are never loaded or shown anymore. |  |
+| [Remove pop-ups](#remove-pop-ups) | Removes the "Mis niks van je favoriete programma's" screen at startup (the one with "Dit doe ik later") and promotional pop-ups that VTM can switch on remotely. The normal login screens are left alone. |  |
+| [Remove tracking](#remove-tracking) | Stops the app from sending your viewing data to analytics and audience measurement services. A few anonymous playback pings to the video servers are kept, because playback itself stops working without them. |  |
+| [Standalone base install](#standalone-base-install) | Makes the merged VTM GO APK install on its own. VTM GO normally only installs as a bundle of split files from the Play Store; this removes the "needs the other pieces" flag so Android accepts the single merged file. |  |
 
 </details>
 
