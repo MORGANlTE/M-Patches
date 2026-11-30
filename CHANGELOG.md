@@ -1,3 +1,9 @@
+## [1.1.1](https://github.com/MORGANlTE/M-Patches/compare/v1.1.0...v1.1.1) (2026-11-30)
+
+### 🐛 Bug Fixes
+
+* **vtmgo:** update Background play description; drop dev-branch backmerge ([83c41dc](https://github.com/MORGANlTE/M-Patches/commit/83c41dcec2ad384c2938ae8dea11b680269bb317))
+
 ## [1.1.0](https://github.com/MORGANlTE/M-Patches/compare/v1.0.0...v1.1.0) (2026-11-30)
 
 ### ✨ New Features
