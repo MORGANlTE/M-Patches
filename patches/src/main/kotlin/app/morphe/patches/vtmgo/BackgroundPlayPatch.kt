@@ -18,12 +18,13 @@ import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 val backgroundPlayPatch = patch(
     name = "Background play",
     description = "Lets playback continue when the app is backgrounded or the screen is " +
-            "turned off. Three independent pause/teardown mechanisms are neutralized: " +
-            "the player screen's 'pause when hidden' lifecycle effect, the popcorn " +
-            "player's pause-on-activity-pause, and the destroy-after-" +
+            "turned off. Five independent pause/teardown mechanisms are neutralized: " +
+            "the player screen's 'pause when hidden' lifecycle effect, the onStop " +
+            "handlers of both player fragments, the popcorn player's " +
+            "pause-on-activity-pause, and the destroy-after-" +
             "maxPlayerInBackgroundTimeMs self-destruct (which also closes the player " +
-            "screen). There is no picture-in-picture: the app contains no PiP code at " +
-            "all, so playback is audio-only while in the background."
+            "screen). Combine with the Picture-in-picture patch to keep watching the " +
+            "video in a floating window."
 ) {
     compatibleWith(Constants.COMPATIBILITY_VTM_GO)
 
