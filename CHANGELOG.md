@@ -1,3 +1,9 @@
+## [1.2.2](https://github.com/MORGANlTE/M-Patches/compare/v1.2.1...v1.2.2) (2026-12-07)
+
+### 🐛 Bug Fixes
+
+* **vtmgo:** fix playback speed controls on R8-obfuscated release APKs by dynamically resolving `PlaybackParameters` and invoking `ExoPlayerImplInternal.setPlaybackParametersInternal` on ExoPlayer's internal playback thread
+
 ## [1.2.1](https://github.com/MORGANlTE/M-Patches/compare/v1.2.0...v1.2.1) (2026-12-07)
 
 ### 🐛 Bug Fixes & Polish

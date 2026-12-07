@@ -49,10 +49,11 @@ public final class VtmGoPlayerController {
 
     private static float naturalVideoAspectRatio = 16f / 9f;
 
-    // Cached reflection handles for obfuscated ExoPlayerImpl.setPlaybackParameters
-    private static volatile Method cachedSetPlaybackParamsMethod;
-    private static volatile Constructor<?> cachedPlaybackParamsCtor;
-    private static volatile boolean playbackParamsLookupDone = false;
+    // Dynamically populated at patch time by PlaybackSpeedPatch to survive R8 obfuscation
+    public static volatile String playbackParamsClassName = "androidx.media3.common.PlaybackParameters";
+    public static volatile String internalPlayerClassName = null;
+    public static volatile String setPlaybackParamsMethodName = null;
+    public static volatile String internalHandlerFieldName = null;
 
     private VtmGoPlayerController() {
     }
@@ -64,7 +65,12 @@ public final class VtmGoPlayerController {
     public static void onExoPlayerPlay(Object exoPlayerPlayer) {
         if (exoPlayerPlayer == null) return;
         activeExoPlayerPlayer = new WeakReference<>(exoPlayerPlayer);
-        applyPlaybackSpeed(exoPlayerPlayer, VtmGoSettings.getPlaybackSpeed());
+        float speed = VtmGoSettings.getPlaybackSpeed();
+        applyPlaybackSpeed(exoPlayerPlayer, speed);
+        // Re-apply shortly after start in case ExoPlayer resets parameters on prepare
+        if (Math.abs(speed - 1.0f) > 0.01f) {
+            MAIN_HANDLER.postDelayed(() -> applyPlaybackSpeed(exoPlayerPlayer, VtmGoSettings.getPlaybackSpeed()), 600);
+        }
     }
 
     public static void setPlaybackSpeed(float speed) {
@@ -84,40 +90,82 @@ public final class VtmGoPlayerController {
             Object exoPlayer = exoField.get(exoPlayerPlayer);
             if (exoPlayer == null) return;
 
-            resolvePlaybackParamsReflection(exoPlayer);
-            if (cachedSetPlaybackParamsMethod != null && cachedPlaybackParamsCtor != null) {
-                Object params = cachedPlaybackParamsCtor.newInstance(speed, 1.0f);
-                cachedSetPlaybackParamsMethod.invoke(exoPlayer, params);
+            Class<?> ppClass = Class.forName(playbackParamsClassName);
+            Constructor<?> ppCtor = ppClass.getConstructor(float.class, float.class);
+            Object params = ppCtor.newInstance(speed, 1.0f);
+
+            // 1) Try direct method on ExoPlayerImpl if not stripped by R8
+            for (Method m : exoPlayer.getClass().getMethods()) {
+                Class<?>[] pt = m.getParameterTypes();
+                if (pt.length == 1 && pt[0] == ppClass && m.getReturnType() == void.class) {
+                    m.setAccessible(true);
+                    m.invoke(exoPlayer, params);
+                    return;
+                }
+            }
+
+            // 2) Fallback for R8-stripped ExoPlayerImpl: invoke ExoPlayerImplInternal.setPlaybackParametersInternal
+            //    safely on ExoPlayer's own internal playback Handler thread!
+            if (internalPlayerClassName == null || setPlaybackParamsMethodName == null) return;
+            Class<?> internalClass = Class.forName(internalPlayerClassName);
+            Object internalPlayer = findFieldValueByType(exoPlayer, internalClass);
+            if (internalPlayer == null) return;
+
+            Method setInternal = internalClass.getDeclaredMethod(setPlaybackParamsMethodName, ppClass);
+            setInternal.setAccessible(true);
+
+            Handler playbackHandler = findPlaybackHandler(internalPlayer);
+            if (playbackHandler != null) {
+                playbackHandler.post(() -> {
+                    try {
+                        setInternal.invoke(internalPlayer, params);
+                    } catch (Throwable ignored) {
+                    }
+                });
+            } else {
+                setInternal.invoke(internalPlayer, params);
             }
         } catch (Throwable ignored) {
         }
     }
 
-    private static void resolvePlaybackParamsReflection(Object exoPlayer) {
-        if (playbackParamsLookupDone) return;
-        synchronized (VtmGoPlayerController.class) {
-            if (playbackParamsLookupDone) return;
-            try {
-                Class<?> ppClass = Class.forName("androidx.media3.common.PlaybackParameters");
-                Constructor<?> ctor = ppClass.getConstructor(float.class, float.class);
-                Method target = null;
-                for (Method m : exoPlayer.getClass().getMethods()) {
-                    Class<?>[] params = m.getParameterTypes();
-                    if (params.length == 1 && params[0] == ppClass && m.getReturnType() == void.class) {
-                        target = m;
-                        break;
+    private static Object findFieldValueByType(Object target, Class<?> expectedType) {
+        Class<?> c = target.getClass();
+        while (c != null) {
+            for (Field f : c.getDeclaredFields()) {
+                if (expectedType.isAssignableFrom(f.getType())) {
+                    try {
+                        f.setAccessible(true);
+                        Object v = f.get(target);
+                        if (v != null) return v;
+                    } catch (Throwable ignored) {
                     }
                 }
-                if (target != null) {
-                    target.setAccessible(true);
-                    cachedPlaybackParamsCtor = ctor;
-                    cachedSetPlaybackParamsMethod = target;
-                }
-            } catch (Throwable ignored) {
-            } finally {
-                playbackParamsLookupDone = true;
             }
+            c = c.getSuperclass();
         }
+        return null;
+    }
+
+    private static Handler findPlaybackHandler(Object internalPlayer) {
+        try {
+            if (internalHandlerFieldName != null) {
+                Field wrapperField = findField(internalPlayer.getClass(), internalHandlerFieldName);
+                if (wrapperField != null) {
+                    wrapperField.setAccessible(true);
+                    Object wrapper = wrapperField.get(internalPlayer);
+                    if (wrapper instanceof Handler) return (Handler) wrapper;
+                    if (wrapper != null) {
+                        Object h = findFieldValueByType(wrapper, Handler.class);
+                        if (h instanceof Handler) return (Handler) h;
+                    }
+                }
+            }
+            Object direct = findFieldValueByType(internalPlayer, Handler.class);
+            if (direct instanceof Handler) return (Handler) direct;
+        } catch (Throwable ignored) {
+        }
+        return null;
     }
 
     // -------------------------------------------------------------------------

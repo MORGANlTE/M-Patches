@@ -10,7 +10,7 @@ import android.content.SharedPreferences;
 public final class VtmGoSettings {
 
     public static final String REPO_URL = "https://github.com/MORGANlTE/M-Patches";
-    public static final String PATCHES_VERSION = "1.2.1";
+    public static final String PATCHES_VERSION = "1.2.2";
     private static final String PREFS_NAME = "morphe_vtmgo_settings";
 
     // Player & Playback
