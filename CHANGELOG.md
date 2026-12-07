@@ -1,3 +1,9 @@
+## [1.2.3](https://github.com/MORGANlTE/M-Patches/compare/v1.2.2...v1.2.3) (2026-12-07)
+
+### 🧹 Cleanup
+
+* **vtmgo:** remove non-working Playback speed controls and Swipe gestures features; keep **Custom seek interval** (`5s`–`30s`) as a clean standalone patch
+
 ## [1.2.2](https://github.com/MORGANlTE/M-Patches/compare/v1.2.1...v1.2.2) (2026-12-07)
 
 ### 🐛 Bug Fixes

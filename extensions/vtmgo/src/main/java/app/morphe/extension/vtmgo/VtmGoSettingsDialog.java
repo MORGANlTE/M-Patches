@@ -38,7 +38,7 @@ public final class VtmGoSettingsDialog {
     /**
      * Focused Player Settings dialog opened directly from the ⚙ button inside VTM GO's player controls bar.
      */
-    public static void showPlayerSettings(Activity activity, Runnable onUpdated) {
+    public static void showPlayerSettings(Activity activity) {
         if (activity == null || activity.isFinishing()) return;
         VtmGoSettings.init(activity);
 
@@ -63,7 +63,7 @@ public final class VtmGoSettingsDialog {
         title.setPadding(0, 0, 0, (int) (8 * d));
         root.addView(title);
 
-        addPlayerRows(activity, root, d, cardColor, onUpdated);
+        addPlayerRows(activity, root, d, cardColor);
         addSubtitleRows(activity, root, d, cardColor);
 
         AlertDialog dialog = new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
@@ -111,11 +111,11 @@ public final class VtmGoSettingsDialog {
         addSectionHeader(activity, root, d, "PLAYER & PLAYBACK");
 
         addSwitchRow(activity, root, d, cardColor,
-                "Player control bar buttons",
-                "Show Speed & ⚙ buttons inside VTM GO's player controls bar",
+                "Player settings button",
+                "Show ⚙ button inside VTM GO's player controls bar",
                 VtmGoSettings.KEY_PLAYER_OVERLAY, true, null);
 
-        addPlayerRows(activity, root, d, cardColor, null);
+        addPlayerRows(activity, root, d, cardColor);
 
         // 2. Subtitles
         addSectionHeader(activity, root, d, "SUBTITLES");
@@ -214,26 +214,9 @@ public final class VtmGoSettingsDialog {
         dialog.show();
     }
 
-    private static void addPlayerRows(Activity activity, LinearLayout root, float d, int cardColor, Runnable onUpdated) {
+    private static void addPlayerRows(Activity activity, LinearLayout root, float d, int cardColor) {
         addSelectorRow(activity, root, d, cardColor,
-                "Playback speed",
-                formatSpeedLabel(VtmGoSettings.getPlaybackSpeed()),
-                VtmGoSettings.SPEED_LABELS,
-                findFloatIndex(VtmGoSettings.SPEED_VALUES, VtmGoSettings.getPlaybackSpeed(), 2),
-                idx -> {
-                    float val = VtmGoSettings.SPEED_VALUES[idx];
-                    VtmGoPlayerController.setPlaybackSpeed(val);
-                    if (onUpdated != null) onUpdated.run();
-                    return VtmGoSettings.SPEED_LABELS[idx];
-                });
-
-        addSwitchRow(activity, root, d, cardColor,
-                "Swipe gestures (Brightness / Volume)",
-                "Drag vertically on left half for brightness, right half for volume",
-                VtmGoSettings.KEY_SWIPE_GESTURES, true, null);
-
-        addSelectorRow(activity, root, d, cardColor,
-                "Double-tap seek interval",
+                "Seek interval (skip / double-tap)",
                 VtmGoSettings.getInt(VtmGoSettings.KEY_SEEK_INTERVAL_SEC, 10) + "s",
                 VtmGoSettings.SEEK_INTERVAL_LABELS,
                 findIntIndex(VtmGoSettings.SEEK_INTERVAL_VALUES,

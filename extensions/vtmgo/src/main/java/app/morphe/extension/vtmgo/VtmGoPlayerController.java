@@ -7,181 +7,55 @@ import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
-import android.graphics.drawable.GradientDrawable;
-import android.media.AudioManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.TypedValue;
 import android.view.Gravity;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
-import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.lang.ref.WeakReference;
-import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.List;
 
 /**
- * Runtime controller for all VTM GO player enhancements:
- * - Playback speed (0.5x - 2.0x)
+ * Runtime controller for VTM GO player enhancements:
  * - Video quality cap / Force Max (respects DRM/license bounds)
  * - Aspect ratio / zoom modes (Fit, Fill, Zoom, 4:3, 16:9)
- * - Swipe gestures (left: brightness, right: volume) with HUD
  * - Subtitle persistence across episodes & custom size/opacity styling
- * - Floating compact quick-controls pill bar
+ * - Native ⚙ Player Settings button inside VTM GO's player controls bar
  */
 public final class VtmGoPlayerController {
 
-    private static final int OVERLAY_TAG_ID = 0x56544D01;
+    private static final int NATIVE_GEAR_TAG = 0x56544D04;
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
 
     private static WeakReference<Object> activeExoPlayerPlayer = new WeakReference<>(null);
-    private static WeakReference<FrameLayout> activePlayerView = new WeakReference<>(null);
     private static WeakReference<FrameLayout> activeAspectRatioContainer = new WeakReference<>(null);
     private static WeakReference<TextView> activeSubtitleTextView = new WeakReference<>(null);
 
     private static float naturalVideoAspectRatio = 16f / 9f;
 
-    // Dynamically populated at patch time by PlaybackSpeedPatch to survive R8 obfuscation
-    public static volatile String playbackParamsClassName = "androidx.media3.common.PlaybackParameters";
-    public static volatile String internalPlayerClassName = null;
-    public static volatile String setPlaybackParamsMethodName = null;
-    public static volatile String internalHandlerFieldName = null;
+    public static volatile String trackMaxWidthField = "maxVideoWidth";
+    public static volatile String trackMaxHeightField = "maxVideoHeight";
+    public static volatile String trackForceMaxBitrateField = "forceHighestSupportedBitrate";
 
     private VtmGoPlayerController() {
     }
 
     // -------------------------------------------------------------------------
-    // ExoPlayerPlayer lifecycle & Playback Speed
+    // ExoPlayerPlayer reference & Video Quality / Track Selection
     // -------------------------------------------------------------------------
 
     public static void onExoPlayerPlay(Object exoPlayerPlayer) {
         if (exoPlayerPlayer == null) return;
         activeExoPlayerPlayer = new WeakReference<>(exoPlayerPlayer);
-        float speed = VtmGoSettings.getPlaybackSpeed();
-        applyPlaybackSpeed(exoPlayerPlayer, speed);
-        // Re-apply shortly after start in case ExoPlayer resets parameters on prepare
-        if (Math.abs(speed - 1.0f) > 0.01f) {
-            MAIN_HANDLER.postDelayed(() -> applyPlaybackSpeed(exoPlayerPlayer, VtmGoSettings.getPlaybackSpeed()), 600);
-        }
     }
 
-    public static void setPlaybackSpeed(float speed) {
-        VtmGoSettings.putFloat(VtmGoSettings.KEY_PLAYBACK_SPEED, speed);
-        Object player = activeExoPlayerPlayer.get();
-        if (player != null) {
-            applyPlaybackSpeed(player, speed);
-        }
-    }
-
-    public static void applyPlaybackSpeed(Object exoPlayerPlayer, float speed) {
-        if (exoPlayerPlayer == null) return;
-        try {
-            Field exoField = findField(exoPlayerPlayer.getClass(), "exoPlayer");
-            if (exoField == null) return;
-            exoField.setAccessible(true);
-            Object exoPlayer = exoField.get(exoPlayerPlayer);
-            if (exoPlayer == null) return;
-
-            Class<?> ppClass = Class.forName(playbackParamsClassName);
-            Constructor<?> ppCtor = ppClass.getConstructor(float.class, float.class);
-            Object params = ppCtor.newInstance(speed, 1.0f);
-
-            // 1) Try direct method on ExoPlayerImpl if not stripped by R8
-            for (Method m : exoPlayer.getClass().getMethods()) {
-                Class<?>[] pt = m.getParameterTypes();
-                if (pt.length == 1 && pt[0] == ppClass && m.getReturnType() == void.class) {
-                    m.setAccessible(true);
-                    m.invoke(exoPlayer, params);
-                    return;
-                }
-            }
-
-            // 2) Fallback for R8-stripped ExoPlayerImpl: invoke ExoPlayerImplInternal.setPlaybackParametersInternal
-            //    safely on ExoPlayer's own internal playback Handler thread!
-            if (internalPlayerClassName == null || setPlaybackParamsMethodName == null) return;
-            Class<?> internalClass = Class.forName(internalPlayerClassName);
-            Object internalPlayer = findFieldValueByType(exoPlayer, internalClass);
-            if (internalPlayer == null) return;
-
-            Method setInternal = internalClass.getDeclaredMethod(setPlaybackParamsMethodName, ppClass);
-            setInternal.setAccessible(true);
-
-            Handler playbackHandler = findPlaybackHandler(internalPlayer);
-            if (playbackHandler != null) {
-                playbackHandler.post(() -> {
-                    try {
-                        setInternal.invoke(internalPlayer, params);
-                    } catch (Throwable ignored) {
-                    }
-                });
-            } else {
-                setInternal.invoke(internalPlayer, params);
-            }
-        } catch (Throwable ignored) {
-        }
-    }
-
-    private static Object findFieldValueByType(Object target, Class<?> expectedType) {
-        Class<?> c = target.getClass();
-        while (c != null) {
-            for (Field f : c.getDeclaredFields()) {
-                if (expectedType.isAssignableFrom(f.getType())) {
-                    try {
-                        f.setAccessible(true);
-                        Object v = f.get(target);
-                        if (v != null) return v;
-                    } catch (Throwable ignored) {
-                    }
-                }
-            }
-            c = c.getSuperclass();
-        }
-        return null;
-    }
-
-    private static Handler findPlaybackHandler(Object internalPlayer) {
-        try {
-            if (internalHandlerFieldName != null) {
-                Field wrapperField = findField(internalPlayer.getClass(), internalHandlerFieldName);
-                if (wrapperField != null) {
-                    wrapperField.setAccessible(true);
-                    Object wrapper = wrapperField.get(internalPlayer);
-                    if (wrapper instanceof Handler) return (Handler) wrapper;
-                    if (wrapper != null) {
-                        Object h = findFieldValueByType(wrapper, Handler.class);
-                        if (h instanceof Handler) return (Handler) h;
-                    }
-                }
-            }
-            Object direct = findFieldValueByType(internalPlayer, Handler.class);
-            if (direct instanceof Handler) return (Handler) direct;
-        } catch (Throwable ignored) {
-        }
-        return null;
-    }
-
-    // -------------------------------------------------------------------------
-    // Video Quality / Track Selection (Force Max or Manual Height Cap)
-    // -------------------------------------------------------------------------
-
-    public static volatile String trackMaxWidthField = "maxVideoWidth";
-    public static volatile String trackMaxHeightField = "maxVideoHeight";
-    public static volatile String trackForceMaxBitrateField = "forceHighestSupportedBitrate";
-
-    /**
-     * Called right after ExoPlayerPlayer builds its TrackSelectionParameters.Builder
-     * (in setupTrackSelectorParameters or updateTrackSelection).
-     * Applies Force Max bitrate or a user-selected max height cap without exceeding
-     * the existing maxAllowedResolution license bound.
-     */
     public static void applyQualityToTrackBuilder(Object builder) {
         if (builder == null) return;
         int mode = VtmGoSettings.getVideoQualityMode();
@@ -250,22 +124,22 @@ public final class VtmGoPlayerController {
             Method setAspectRatio = container.getClass().getMethod("setAspectRatio", float.class);
             switch (mode) {
                 case VtmGoSettings.ASPECT_FILL:
-                    setSizeMode.invoke(container, 3); // RESIZE_MODE_FILL
+                    setSizeMode.invoke(container, 3);
                     break;
                 case VtmGoSettings.ASPECT_ZOOM:
-                    setSizeMode.invoke(container, 4); // RESIZE_MODE_ZOOM
+                    setSizeMode.invoke(container, 4);
                     break;
                 case VtmGoSettings.ASPECT_4_3:
-                    setSizeMode.invoke(container, 0); // RESIZE_MODE_FIT
+                    setSizeMode.invoke(container, 0);
                     setAspectRatio.invoke(container, 4f / 3f);
                     break;
                 case VtmGoSettings.ASPECT_16_9:
-                    setSizeMode.invoke(container, 0); // RESIZE_MODE_FIT
+                    setSizeMode.invoke(container, 0);
                     setAspectRatio.invoke(container, 16f / 9f);
                     break;
                 case VtmGoSettings.ASPECT_FIT:
                 default:
-                    setSizeMode.invoke(container, 0); // RESIZE_MODE_FIT
+                    setSizeMode.invoke(container, 0);
                     setAspectRatio.invoke(container, naturalVideoAspectRatio);
                     break;
             }
@@ -379,12 +253,12 @@ public final class VtmGoPlayerController {
     public static void refreshActiveSubtitles() {
         TextView tv = activeSubtitleTextView.get();
         if (tv != null) {
-            MAIN_HANDLER.post(() -> applySubtitleStyling(tv));
+            MAIN_HANDLER.post(() -> applySubtitleStylingNow(tv));
         }
     }
 
     // -------------------------------------------------------------------------
-    // Player View Attachment: Swipe Gestures + Quick Controls Pill Bar
+    // Player View Attachment: Aspect Ratio + Native ⚙ Player Settings Button
     // -------------------------------------------------------------------------
 
     public static void onPlayerViewAttached(FrameLayout playerView) {
@@ -394,10 +268,9 @@ public final class VtmGoPlayerController {
 
     private static void onPlayerViewAttachedNow(FrameLayout playerView) {
         if (playerView == null) return;
-        VtmGoSettings.init(playerView.getContext());
-        activePlayerView = new WeakReference<>(playerView);
+        Context ctx = playerView.getContext();
+        VtmGoSettings.init(ctx);
 
-        // Cache aspectRatioContainer reference if present
         try {
             Field arField = findField(playerView.getClass(), "aspectRatioContainer");
             if (arField != null) {
@@ -411,57 +284,12 @@ public final class VtmGoPlayerController {
         } catch (Throwable ignored) {
         }
 
-        // Avoid double-attaching our overlay
-        if (playerView.findViewWithTag(OVERLAY_TAG_ID) != null) return;
-
-        Context ctx = playerView.getContext();
-        float density = ctx.getResources().getDisplayMetrics().density;
-
-        FrameLayout overlayRoot = new FrameLayout(ctx);
-        overlayRoot.setTag(OVERLAY_TAG_ID);
-        overlayRoot.setLayoutParams(new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
-        ));
-
-        // Center HUD pill for brightness / volume / quick feedback (invisible until dragging or tapping speed)
-        TextView hudView = new TextView(ctx);
-        hudView.setTextColor(Color.WHITE);
-        hudView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        hudView.setPadding((int) (18 * density), (int) (10 * density), (int) (18 * density), (int) (10 * density));
-        GradientDrawable hudBg = new GradientDrawable();
-        hudBg.setColor(0xCC000000);
-        hudBg.setCornerRadius(24 * density);
-        hudView.setBackground(hudBg);
-        hudView.setVisibility(View.GONE);
-        FrameLayout.LayoutParams hudLp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.CENTER
-        );
-        overlayRoot.addView(hudView, hudLp);
-
-        Runnable hideHudRunnable = () -> hudView.setVisibility(View.GONE);
-
-        // Inject native Speed + Player Settings buttons directly inside VTM GO's native vgControls bar
-        // (no floating button on top of the video; fades in/out with VTM GO's own player controls!)
         if (VtmGoSettings.isPlayerOverlayEnabled()) {
-            injectNativePlayerControlButtons(playerView, ctx, density, hudView, hideHudRunnable);
+            injectNativePlayerSettingsButton(playerView, ctx);
         }
-
-        // Attach non-blocking vertical swipe listener for brightness & volume
-        attachSwipeGestureHandler(playerView, ctx, density, hudView, hideHudRunnable);
-
-        playerView.addView(overlayRoot);
     }
 
-    private static void injectNativePlayerControlButtons(
-            FrameLayout playerView,
-            Context ctx,
-            float density,
-            TextView hudView,
-            Runnable hideHudRunnable
-    ) {
+    private static void injectNativePlayerSettingsButton(FrameLayout playerView, Context ctx) {
         try {
             int subtitlesId = ctx.getResources().getIdentifier("ivSubtitles", "id", ctx.getPackageName());
             View subtitlesBtn = subtitlesId != 0 ? playerView.findViewById(subtitlesId) : null;
@@ -469,42 +297,14 @@ public final class VtmGoPlayerController {
                 return;
             }
             LinearLayout controlsRow = (LinearLayout) subtitlesBtn.getParent();
-            final int NATIVE_TAG = 0x56544D04;
-            if (controlsRow.findViewWithTag(NATIVE_TAG) != null) return;
+            if (controlsRow.findViewWithTag(NATIVE_GEAR_TAG) != null) return;
 
             int insertIdx = controlsRow.indexOfChild(subtitlesBtn);
             if (insertIdx < 0) insertIdx = controlsRow.getChildCount();
 
-            // Native-style Speed button (cycles 0.5x - 2.0x)
-            TextView speedBtn = new TextView(ctx);
-            speedBtn.setTag(NATIVE_TAG);
-            speedBtn.setText(formatSpeed(VtmGoSettings.getPlaybackSpeed()));
-            speedBtn.setTextColor(Color.WHITE);
-            speedBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-            speedBtn.setPadding((int) (8 * density), (int) (4 * density), (int) (8 * density), (int) (4 * density));
-            speedBtn.setGravity(Gravity.CENTER);
-            speedBtn.setOnClickListener(v -> {
-                float current = VtmGoSettings.getPlaybackSpeed();
-                int nextIdx = 0;
-                for (int i = 0; i < VtmGoSettings.SPEED_VALUES.length; i++) {
-                    if (Math.abs(VtmGoSettings.SPEED_VALUES[i] - current) < 0.05f) {
-                        nextIdx = (i + 1) % VtmGoSettings.SPEED_VALUES.length;
-                        break;
-                    }
-                }
-                float next = VtmGoSettings.SPEED_VALUES[nextIdx];
-                setPlaybackSpeed(next);
-                String label = formatSpeed(next);
-                speedBtn.setText(label);
-                showHud(hudView, hideHudRunnable, "Speed: " + label);
-            });
-            LinearLayout.LayoutParams speedLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            speedLp.leftMargin = (int) (8 * density);
-            controlsRow.addView(speedBtn, insertIdx, speedLp);
-
-            // Native-style Gear button (opens dedicated Player Settings dialog)
+            float density = ctx.getResources().getDisplayMetrics().density;
             TextView gearBtn = new TextView(ctx);
+            gearBtn.setTag(NATIVE_GEAR_TAG);
             gearBtn.setText("⚙");
             gearBtn.setTextColor(Color.WHITE);
             gearBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
@@ -513,148 +313,20 @@ public final class VtmGoPlayerController {
             gearBtn.setOnClickListener(v -> {
                 Activity act = findActivity(ctx);
                 if (act != null) {
-                    VtmGoSettingsDialog.showPlayerSettings(act, () ->
-                            speedBtn.setText(formatSpeed(VtmGoSettings.getPlaybackSpeed())));
+                    VtmGoSettingsDialog.showPlayerSettings(act);
                 }
             });
             LinearLayout.LayoutParams gearLp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             gearLp.leftMargin = (int) (6 * density);
-            controlsRow.addView(gearBtn, insertIdx + 1, gearLp);
+            controlsRow.addView(gearBtn, insertIdx, gearLp);
         } catch (Throwable ignored) {
         }
     }
 
-    private static void attachSwipeGestureHandler(
-            FrameLayout playerView,
-            Context ctx,
-            float density,
-            TextView hudView,
-            Runnable hideHudRunnable
-    ) {
-        final float touchSlop = 22 * density;
-        final AudioManager audioManager = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
-
-        // We attach a transparent gesture-observer view at index 0 of our overlay? No:
-        // hooking dispatchTouchEvent is cleanest, or listening on playerView via OnTouchListener
-        // fallback. Here we observe via a lightweight OnTouchListener on a child or playerView.
-        // Because BaseVideoPlayerView may already have PinchOnTouchListener, we chain it!
-        final View.OnTouchListener existingListener = getExistingTouchListener(playerView);
-
-        playerView.setOnTouchListener(new View.OnTouchListener() {
-            private float downX, downY;
-            private boolean isVerticalDragging = false;
-            private boolean isLeftSide = false;
-            private float startBrightness = 0.5f;
-            private int startVolume = 0;
-            private int maxVolume = 15;
-
-            @Override
-            public boolean onTouch(View v, MotionEvent event) {
-                if (VtmGoSettings.isSwipeGesturesEnabled() && event.getPointerCount() == 1) {
-                    int action = event.getActionMasked();
-                    if (action == MotionEvent.ACTION_DOWN) {
-                        downX = event.getX();
-                        downY = event.getY();
-                        isVerticalDragging = false;
-                        isLeftSide = downX < (v.getWidth() * 0.5f);
-                        Activity act = findActivity(ctx);
-                        if (act != null && act.getWindow() != null) {
-                            float b = act.getWindow().getAttributes().screenBrightness;
-                            startBrightness = (b < 0f) ? 0.5f : b;
-                        }
-                        if (audioManager != null) {
-                            maxVolume = Math.max(1, audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
-                            startVolume = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC);
-                        }
-                    } else if (action == MotionEvent.ACTION_MOVE) {
-                        float dx = event.getX() - downX;
-                        float dy = downY - event.getY(); // up = positive
-                        if (!isVerticalDragging && Math.abs(dy) > touchSlop && Math.abs(dy) > Math.abs(dx) * 1.5f) {
-                            isVerticalDragging = true;
-                        }
-                        if (isVerticalDragging) {
-                            float height = Math.max(1f, v.getHeight() * 0.65f);
-                            float deltaFraction = dy / height;
-                            if (isLeftSide) {
-                                Activity act = findActivity(ctx);
-                                if (act != null && act.getWindow() != null) {
-                                    float newBrightness = Math.max(0.01f, Math.min(1.0f, startBrightness + deltaFraction));
-                                    Window window = act.getWindow();
-                                    WindowManager.LayoutParams attrs = window.getAttributes();
-                                    attrs.screenBrightness = newBrightness;
-                                    window.setAttributes(attrs);
-                                    int pct = Math.round(newBrightness * 100f);
-                                    showHud(hudView, hideHudRunnable, "☀ " + pct + "%");
-                                }
-                            } else if (audioManager != null) {
-                                int newVol = Math.max(0, Math.min(maxVolume,
-                                        Math.round(startVolume + deltaFraction * maxVolume)));
-                                audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, newVol, 0);
-                                int pct = Math.round((newVol * 100f) / maxVolume);
-                                showHud(hudView, hideHudRunnable, "🔊 " + pct + "%");
-                            }
-                            return true;
-                        }
-                    } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-                        if (isVerticalDragging) {
-                            isVerticalDragging = false;
-                            return true;
-                        }
-                    }
-                }
-                return existingListener != null && existingListener.onTouch(v, event);
-            }
-        });
-    }
-
-    private static View.OnTouchListener getExistingTouchListener(View view) {
-        try {
-            Method getListenerInfo = View.class.getDeclaredMethod("getListenerInfo");
-            getListenerInfo.setAccessible(true);
-            Object listenerInfo = getListenerInfo.invoke(view);
-            if (listenerInfo != null) {
-                Field f = listenerInfo.getClass().getDeclaredField("mOnTouchListener");
-                f.setAccessible(true);
-                Object l = f.get(listenerInfo);
-                if (l instanceof View.OnTouchListener) {
-                    return (View.OnTouchListener) l;
-                }
-            }
-        } catch (Throwable ignored) {
-        }
-        return null;
-    }
-
-    private static void showHud(TextView hudView, Runnable hideRunnable, String text) {
-        MAIN_HANDLER.removeCallbacks(hideRunnable);
-        hudView.setText(text);
-        hudView.setVisibility(View.VISIBLE);
-        MAIN_HANDLER.postDelayed(hideRunnable, 1100);
-    }
-
-    private static String formatSpeed(float speed) {
-        if (speed == (int) speed) {
-            return (int) speed + ".0x";
-        }
-        return speed + "x";
-    }
-
-    private static String shortAspectLabel(int mode) {
-        switch (mode) {
-            case VtmGoSettings.ASPECT_FILL: return "Fill";
-            case VtmGoSettings.ASPECT_ZOOM: return "Zoom";
-            case VtmGoSettings.ASPECT_4_3: return "4:3";
-            case VtmGoSettings.ASPECT_16_9: return "16:9";
-            default: return "Fit";
-        }
-    }
-
-    private static String shortQualityLabel(int mode) {
-        if (mode == VtmGoSettings.QUALITY_AUTO) return "Auto";
-        if (mode == VtmGoSettings.QUALITY_FORCE_MAX) return "Max";
-        return mode + "p";
-    }
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
 
     private static Activity findActivity(Context context) {
         Context c = context;
